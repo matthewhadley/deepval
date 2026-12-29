@@ -5,11 +5,6 @@ var deepval = require('..');
 
 var data = {
   foo: 'bar',
-  del: [
-    'a',
-    'b',
-    'c'
-  ],
   a: {
     b: {
       c: 'deep'
@@ -24,10 +19,6 @@ var data = {
 
 var expect = {
   foo: 'voo',
-  del: [
-    'a',
-    'b'
-  ],
   a: {
     b: {
       c: 'voo',
@@ -114,11 +105,23 @@ test('can set deep values that are empty', function (t) {
 });
 
 test('can remove values', function (t) {
-  t.plan(2);
+  t.plan(1);
   deepval(data, 'foo', null, true);
   t.equal(data.foo, undefined, 'value is undefined');
-  deepval.del(data, 'del.2');
-  t.equal(data.del.length, 2, 'deleted array values are re-indexed');
+});
+
+test('removing an array element removes the one at that index', function (t) {
+  t.plan(6);
+  var del = function (obj, path) {
+    deepval.del(obj, path);
+    return obj;
+  };
+  t.deepEqual(del({ a: ['x', 'y', 'z'] }, 'a.0'), { a: ['y', 'z'] }, 'first');
+  t.deepEqual(del({ a: ['x', 'y', 'z'] }, 'a.1'), { a: ['x', 'z'] }, 'middle');
+  t.deepEqual(del({ a: ['x', 'y', 'z'] }, ['a', 2]), { a: ['x', 'y'] }, 'last, with array path');
+  t.deepEqual(del(['x', 'y', 'z'], '1'), ['x', 'z'], 'from a top level array');
+  t.deepEqual(del({ a: ['x', 'y'] }, 'a.5'), { a: ['x', 'y'] }, 'index out of range removes nothing');
+  t.deepEqual(del({ a: ['x', 'y'] }, 'a.nope'), { a: ['x', 'y'] }, 'key that is not an index removes nothing');
 });
 
 test('can remove values via .del', function (t) {

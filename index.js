@@ -12,24 +12,24 @@ var deepval = function (obj, path, value, remove) {
   for (var i = 0; i < pl; i++) {
     if (value !== undefined && (obj[path[i]] === undefined || obj[path[i]] === null)) {
       obj[path[i]] = {};
-    } else if (!obj.hasOwnProperty(path[i]) || (obj[path[i]] === undefined || obj[path[i]] === null)) {
+    } else if (!Object.prototype.hasOwnProperty.call(obj, path[i]) || (obj[path[i]] === undefined || obj[path[i]] === null)) {
       return undefined;
-    }
-    // splice out array elements that are being removed instead of deleting them
-    if (remove && (i === (pl - 1)) && obj[path[i]] instanceof Array) {
-      obj[path[i]].splice(obj[path[i + 1]], 1);
-      return;
     }
     obj = obj[path[i]];
   }
 
-  if (value !== undefined) {
-    if (remove) {
-      delete obj[path[pl]];
-      return;
+  if (remove) {
+    // delete would leave a hole in an array, and splice treats a key that isn't an index as 0
+    if (Array.isArray(obj) && /^\d+$/.test(path[pl])) {
+      obj.splice(path[pl], 1);
     } else {
-      obj[path[pl]] = value;
+      delete obj[path[pl]];
     }
+    return;
+  }
+
+  if (value !== undefined) {
+    obj[path[pl]] = value;
   }
   return obj[path[pl]];
 };
