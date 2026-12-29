@@ -12,7 +12,7 @@ var deepval = function (obj, path, value, remove) {
   for (var i = 0; i < pl; i++) {
     if (value !== undefined && (obj[path[i]] === undefined || obj[path[i]] === null)) {
       obj[path[i]] = {};
-    } else if (!obj.hasOwnProperty(path[i]) || (obj[path[i]] === undefined || obj[path[i]] === null)) {
+    } else if (!Object.prototype.hasOwnProperty.call(obj, path[i]) || (obj[path[i]] === undefined || obj[path[i]] === null)) {
       return undefined;
     }
     obj = obj[path[i]];
